@@ -1,0 +1,36 @@
+// Claims service tests.
+import { beforeEach, describe, expect, it } from 'vitest';
+import { type Claim, fileClaim, moveClaim, type Policy, resetClaimIds } from '../../src/claims/claims.js';
+
+const policy: Policy = {
+  number: 'KGI-HOME-2026-004417', startDate: '2026-01-01', endDate: '2026-12-31', status: 'ACTIVE',
+  sumInsuredPaise: 20_00_000_00, deductiblePct: 5,
+};
+const claimFor = (amountPaise: number, incidentDate = '2026-06-10', filedDate = '2026-06-12') =>
+  fileClaim({ policy, incidentDate, filedDate, amountPaise });
+const ok = (r: ReturnType<typeof fileClaim>): Claim => {
+  if (!r.ok) throw new Error(r.error);
+  return r.claim;
+};
+
+beforeEach(() => resetClaimIds());
+
+describe('filing a claim', () => {
+  it('rejects a claim on a lapsed policy or outside the cover dates', () => {
+    expect(fileClaim({ policy: { ...policy, status: 'LAPSED' }, incidentDate: '2026-06-10', filedDate: '2026-06-12', amountPaise: 10_000_00 }))
+      .toEqual({ ok: false, error: 'POLICY_NOT_ACTIVE' });
+    expect(claimFor(10_000_00, '2025-12-31')).toEqual({ ok: false, error: 'POLICY_NOT_ACTIVE' });
+  });
+
+  it('rejects zero, fractional or above-sum-insured amounts', () => {
+    for (const amount of [0, -1, 10.5, 20_00_000_01]) expect(claimFor(amount)).toEqual({ ok: false, error: 'INVALID_AMOUNT' });
+  });
+});
+
+describe('claim status', () => {
+  it('moves submitted to approved to settled, and refuses to skip a step', () => {
+    const claim = ok(claimFor(10_000_00));
+    expect(moveClaim(moveClaim(claim, 'APPROVED'), 'SETTLED').status).toBe('SETTLED');
+    expect(() => moveClaim(claim, 'SETTLED')).toThrow('INVALID_TRANSITION');
+  });
+});

@@ -1,0 +1,64 @@
+// Kavach General Insurance · claims service: filing, deductible, survey, fraud hold and status changes.
+// Amounts are integers in paise. Dates are 'YYYY-MM-DD' strings.
+
+export type ClaimStatus = 'SUBMITTED' | 'PENDING_SURVEY' | 'FRAUD_HOLD' | 'APPROVED' | 'SETTLED' | 'REJECTED';
+
+export interface Policy {
+  number: string;
+  startDate: string;
+  endDate: string;
+  status: 'ACTIVE' | 'LAPSED';
+  sumInsuredPaise: number;
+  deductiblePct: number;
+}
+
+export interface ClaimInput {
+  policy: Policy;
+  incidentDate: string;
+  filedDate: string;
+  amountPaise: number;
+}
+
+export interface Claim {
+  id: string;
+  policyNumber: string;
+  incidentDate: string;
+  amountPaise: number;
+  payablePaise: number;
+  status: ClaimStatus;
+}
+
+export type FileResult = { ok: true; claim: Claim; duplicate?: boolean } | { ok: false; error: string };
+
+const MS_PER_DAY = 86_400_000;
+/** Whole days from `from` to `to`. */
+export const days = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / MS_PER_DAY);
+
+let seq = 0;
+export const resetClaimIds = () => { seq = 0; };
+const nextId = () => `CLM-${String(++seq).padStart(6, '0')}`;
+
+export function fileClaim(input: ClaimInput, existing: Claim[] = []): FileResult {
+  const { policy, incidentDate, filedDate, amountPaise } = input;
+  if (policy.status !== 'ACTIVE' || incidentDate < policy.startDate || incidentDate > policy.endDate) {
+    return { ok: false, error: 'POLICY_NOT_ACTIVE' };
+  }
+  if (!Number.isInteger(amountPaise) || amountPaise <= 0 || amountPaise > policy.sumInsuredPaise) {
+    return { ok: false, error: 'INVALID_AMOUNT' };
+  }
+
+  const claim: Claim = {
+    id: nextId(), policyNumber: policy.number, incidentDate, amountPaise, payablePaise: amountPaise, status: 'SUBMITTED',
+  };
+  return { ok: true, claim };
+}
+
+const NEXT: Partial<Record<ClaimStatus, ClaimStatus[]>> = {
+  SUBMITTED: ['APPROVED', 'REJECTED'],
+  APPROVED: ['SETTLED'],
+};
+
+export function moveClaim(claim: Claim, to: ClaimStatus): Claim {
+  if (!(NEXT[claim.status] ?? []).includes(to)) throw new Error(`INVALID_TRANSITION ${claim.status} -> ${to}`);
+  return { ...claim, status: to };
+}

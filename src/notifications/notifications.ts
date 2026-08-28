@@ -1,0 +1,42 @@
+// Kavach General Insurance · customer notifications for claims (SMS and email).
+// Times are IST wall-clock strings 'YYYY-MM-DDTHH:mm'.
+import type { Claim, ClaimStatus } from '../claims/claims.js';
+
+export interface Customer {
+  name: string;
+  phone: string;
+  email: string;
+  language?: string;
+}
+
+export interface Message {
+  channel: 'SMS' | 'EMAIL';
+  to: string;
+  text: string;
+  claimId: string;
+  status: ClaimStatus;
+  sendAt: string;
+}
+
+type Lang = 'en' | 'hi';
+
+export const maskPolicy = (policyNumber: string) =>
+  '*'.repeat(Math.max(0, policyNumber.length - 6)) + policyNumber.slice(-6);
+
+const lang = (_customer: Customer): Lang => 'en';
+
+const ACK: Record<Lang, (claimId: string, policy: string) => string> = {
+  en: (_id, policy) => `Kavach: we have received your claim on policy ${policy}. We will keep you posted.`,
+  hi: (_id, policy) => `Kavach: policy ${policy} par aapka claim humein mil gaya hai. Hum aapko update karte rahenge.`,
+};
+
+const smsTime = (now: string) => now;
+
+const both = (claim: Claim, customer: Customer, text: string, now: string): Message[] => [
+  { channel: 'SMS', to: customer.phone, text, claimId: claim.id, status: claim.status, sendAt: smsTime(now) },
+  { channel: 'EMAIL', to: customer.email, text, claimId: claim.id, status: claim.status, sendAt: now },
+];
+
+export function acknowledge(claim: Claim, customer: Customer, now: string): Message[] {
+  return both(claim, customer, ACK[lang(customer)](claim.id, maskPolicy(claim.policyNumber)), now);
+}

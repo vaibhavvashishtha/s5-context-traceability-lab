@@ -1,0 +1,167 @@
+# Kavach General Insurance · claims service · requirement register (extract)
+# The full register has about 80 requirements across the platform. This extract holds the 24 that the
+# claims service implements: claims (CLM), endorsements (END) and notifications (NTF).
+# Ids are permanent. Never renumber; retire an id instead.
+#
+# module: the folder that implements it. Each criterion is a Given / When / Then a test can check.
+
+- id: REQ-CLM-003
+  module: src/claims
+  title: A claim must fall inside an active policy's cover dates
+  criteria:
+    - Given a lapsed policy, when a claim is filed, then it is refused with POLICY_NOT_ACTIVE
+    - Given an incident before the start date or after the end date, when a claim is filed, then it is refused with POLICY_NOT_ACTIVE
+
+- id: REQ-CLM-007
+  module: src/claims
+  title: The claimed amount is a whole number of paise, above zero and within the sum insured
+  criteria:
+    - Given an amount of zero, below zero, fractional or above the sum insured, when a claim is filed, then it is refused with INVALID_AMOUNT
+
+- id: REQ-CLM-012
+  module: src/claims
+  title: Claims filed more than 90 days after the incident are refused
+  criteria:
+    - Given a claim filed 91 days after the incident, then it is refused with LATE_FILING
+    - Given a claim filed 90 days after the incident, then it is accepted
+
+- id: REQ-CLM-015
+  module: src/claims
+  title: Filing the same claim twice returns the original claim
+  criteria:
+    - Given a claim for a policy, incident date and amount, when the same claim is filed again, then the original claim is returned and nothing new is created
+    - Given a different amount for the same policy and incident date, then it is a separate claim
+
+- id: REQ-CLM-019
+  module: src/claims
+  title: The deductible is the larger of ₹5,000 or the policy's percentage of the claim
+  criteria:
+    - Given a ₹50,000 claim on a 5% policy, then ₹45,000 is payable
+    - Given a claim smaller than the deductible, then nothing is payable (never below zero)
+
+- id: REQ-CLM-022
+  module: src/claims
+  title: The payable amount is a whole number of paise, rounded down
+  criteria:
+    - Given a deductible that works out to a fraction of a paisa, then the deductible is rounded down and the payable amount is a whole number of paise
+
+- id: REQ-CLM-026
+  module: src/claims
+  title: Claims above ₹2 lakh go to a surveyor before approval
+  criteria:
+    - Given a claim above ₹2,00,000, then its status is PENDING_SURVEY
+    - Given a claim of exactly ₹2,00,000, then its status is SUBMITTED
+
+- id: REQ-CLM-031
+  module: src/claims
+  title: Large claims early in a policy are held for fraud review
+  criteria:
+    - Given a claim above ₹5,00,000 for an incident within 30 days of the policy start date (day 30 included), then its status is FRAUD_HOLD
+    - Given the same claim on day 31, then it is not held
+    - Given a held claim, then no automatic step moves it on; a person decides (see REQ-CLM-034)
+
+- id: REQ-CLM-034
+  module: src/claims
+  title: Only a named human reviewer can release a fraud hold
+  criteria:
+    - Given a held claim, when the reviewer id is empty or "system", then the release is refused with HUMAN_REVIEWER_REQUIRED
+    - Given a named reviewer, then the claim returns to SUBMITTED
+
+- id: REQ-CLM-040
+  module: src/claims
+  title: Claim status follows the approved lifecycle
+  criteria:
+    - SUBMITTED or PENDING_SURVEY can become APPROVED or REJECTED; APPROVED can become SETTLED
+    - FRAUD_HOLD can only become REJECTED (or be released by a reviewer)
+    - SETTLED can be REOPENED; REOPENED can become APPROVED or REJECTED
+    - Any other move is refused with INVALID_TRANSITION
+
+- id: REQ-END-002
+  module: src/endorsements
+  title: An endorsement cannot take effect in the past
+  criteria:
+    - Given an effective date before today, then the endorsement is refused with BACKDATED
+
+- id: REQ-END-005
+  module: src/endorsements
+  title: An address change costs nothing
+  criteria:
+    - Given an address endorsement, then the premium change is zero (no admin fee)
+
+- id: REQ-END-009
+  module: src/endorsements
+  title: A nominee under 18 needs a named guardian
+  criteria:
+    - Given a nominee under 18 with no guardian, then the endorsement is refused with MINOR_NOMINEE
+    - Given a nominee under 18 with a guardian, then it is accepted
+
+- id: REQ-END-011
+  module: src/endorsements
+  title: A higher sum insured is charged pro rata for the days left, both ends counted
+  criteria:
+    - Given a 25% rise effective 2 July on a policy ending 31 December, then the extra premium is the annual premium × 0.25 × 183/365, plus the ₹100 admin fee
+
+- id: REQ-END-014
+  module: src/endorsements
+  title: A sum insured rise of 50% or more goes to underwriting
+  criteria:
+    - Given a rise of exactly 50%, then the status is PENDING_UNDERWRITING
+
+- id: REQ-END-017
+  module: src/endorsements
+  title: While a claim is open, only an address change is allowed
+  criteria:
+    - Given an open claim, when any endorsement other than an address change is requested, then it is refused with OPEN_CLAIM
+
+- id: REQ-END-020
+  module: src/endorsements
+  title: Endorsements are numbered in sequence for each policy
+  criteria:
+    - Given a policy with 2 endorsements, then the next one is number 3
+
+- id: REQ-NTF-041
+  module: src/notifications
+  title: A new claim is acknowledged by SMS and email, with its claim id
+  criteria:
+    - Given a new claim, then one SMS and one email are produced
+    - Then both include the claim id
+
+- id: REQ-NTF-044
+  module: src/notifications
+  title: Messages show only the last 4 characters of the policy number
+  criteria:
+    - Given policy KGI-HOME-2026-004417, then messages show ***-****-****-**4417 and never 004417
+
+- id: REQ-NTF-047
+  module: src/notifications
+  title: No SMS between 9 pm and 8 am IST
+  criteria:
+    - Given a message at 21:00 or later, or before 08:00, then the SMS is queued for the next 08:00
+    - Then the email is still sent at once
+
+- id: REQ-NTF-050
+  module: src/notifications
+  title: Messages use the customer's language, falling back to English
+  criteria:
+    - Given a customer who chose Hindi, then messages are in Hindi
+    - Given a language with no templates, then messages are in English
+
+- id: REQ-NTF-053
+  module: src/notifications
+  title: A fraud hold is never disclosed to the customer
+  criteria:
+    - Given a claim on FRAUD_HOLD, then the customer is told it is under review, and no message mentions fraud
+
+- id: REQ-NTF-058
+  module: src/notifications
+  title: The customer is told within 24 hours of every claim status change
+  criteria:
+    - Given any change of claim status (including REOPENED), then at least one message is produced
+    - Then every message for it is due within 24 hours of the change
+
+- id: REQ-NTF-061
+  module: src/notifications
+  title: The same status update is never sent twice on the same channel
+  criteria:
+    - Given an SMS and email already sent for a status, then nothing is sent again
+    - Given only the SMS was sent, then only the email is sent
