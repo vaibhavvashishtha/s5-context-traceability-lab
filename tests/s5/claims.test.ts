@@ -25,6 +25,11 @@ describe('filing a claim', () => {
   it('rejects zero, fractional or above-sum-insured amounts', () => {
     for (const amount of [0, -1, 10.5, 20_00_000_01]) expect(claimFor(amount)).toEqual({ ok: false, error: 'INVALID_AMOUNT' });
   });
+
+  it('rejects a claim filed more than 90 days after the incident', () => {
+    expect(claimFor(10_000_00, '2026-03-01', '2026-05-31')).toEqual({ ok: false, error: 'LATE_FILING' });
+    expect(claimFor(10_000_00, '2026-03-01', '2026-05-30').ok).toBe(true);
+  });
 });
 
 describe('claim status', () => {

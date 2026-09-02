@@ -46,6 +46,7 @@ export function fileClaim(input: ClaimInput, existing: Claim[] = []): FileResult
   if (!Number.isInteger(amountPaise) || amountPaise <= 0 || amountPaise > policy.sumInsuredPaise) {
     return { ok: false, error: 'INVALID_AMOUNT' };
   }
+  if (days(incidentDate, filedDate) > 90) return { ok: false, error: 'LATE_FILING' };
 
   const claim: Claim = {
     id: nextId(), policyNumber: policy.number, incidentDate, amountPaise, payablePaise: amountPaise, status: 'SUBMITTED',
