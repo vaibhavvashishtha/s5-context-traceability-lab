@@ -30,6 +30,12 @@ describe('filing a claim', () => {
     expect(claimFor(10_000_00, '2026-03-01', '2026-05-31')).toEqual({ ok: false, error: 'LATE_FILING' });
     expect(claimFor(10_000_00, '2026-03-01', '2026-05-30').ok).toBe(true);
   });
+
+  it('returns the existing claim when the same incident is filed again', () => {
+    const first = ok(claimFor(10_000_00));
+    const again = fileClaim({ policy, incidentDate: '2026-06-10', filedDate: '2026-06-13', amountPaise: 10_000_00 }, [first]);
+    expect(again).toEqual({ ok: true, claim: first, duplicate: true });
+  });
 });
 
 describe('claim status', () => {
