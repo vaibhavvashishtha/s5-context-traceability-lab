@@ -36,6 +36,12 @@ describe('filing a claim', () => {
     const again = fileClaim({ policy, incidentDate: '2026-06-10', filedDate: '2026-06-13', amountPaise: 10_000_00 }, [first]);
     expect(again).toEqual({ ok: true, claim: first, duplicate: true });
   });
+
+  it('takes off the deductible: the larger of ₹5,000 or the policy percentage', () => {
+    expect(ok(claimFor(50_000_00)).payablePaise).toBe(45_000_00);
+    expect(ok(claimFor(2_00_000_00)).payablePaise).toBe(1_90_000_00);
+    expect(ok(claimFor(3_000_00)).payablePaise).toBe(0);
+  });
 });
 
 describe('claim status', () => {

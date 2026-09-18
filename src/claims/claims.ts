@@ -53,6 +53,7 @@ export function fileClaim(input: ClaimInput, existing: Claim[] = []): FileResult
   const claim: Claim = {
     id: nextId(), policyNumber: policy.number, incidentDate, amountPaise, payablePaise: amountPaise, status: 'SUBMITTED',
   };
+  claim.payablePaise = Math.max(0, amountPaise - Math.max(5_000_00, (amountPaise * policy.deductiblePct) / 100));
   return { ok: true, claim };
 }
 
