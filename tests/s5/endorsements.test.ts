@@ -17,4 +17,9 @@ describe('endorsements', () => {
     const r = endorse(policy, address, '2026-06-10', '2026-06-10');
     expect(r.ok && r.number).toBe(3);
   });
+
+  it('charges nothing for an address change', () => {
+    const r = endorse(policy, address, '2026-06-10', '2026-06-10');
+    expect(r.ok && r.premiumDeltaPaise).toBe(0);
+  });
 });

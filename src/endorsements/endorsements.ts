@@ -27,6 +27,7 @@ export function endorse(policy: PolicyState, change: Change, effectiveDate: stri
   if (effectiveDate < today) return { ok: false, error: 'BACKDATED' };
   let delta = ADMIN_FEE_PAISE;
   let status: 'DONE' | 'PENDING_UNDERWRITING' = 'DONE';
+  if (change.kind === 'ADDRESS') delta = 0;
   if (change.kind === 'SUM_INSURED') {
   }
   return { ok: true, number: policy.endorsementCount + 1, status, premiumDeltaPaise: delta };
