@@ -54,6 +54,7 @@ export function fileClaim(input: ClaimInput, existing: Claim[] = []): FileResult
     id: nextId(), policyNumber: policy.number, incidentDate, amountPaise, payablePaise: amountPaise, status: 'SUBMITTED',
   };
   claim.payablePaise = Math.max(0, amountPaise - Math.max(5_000_00, (amountPaise * policy.deductiblePct) / 100));
+  if (amountPaise > 1_50_000_00) claim.status = 'PENDING_SURVEY';
   return { ok: true, claim };
 }
 
