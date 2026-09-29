@@ -22,4 +22,9 @@ describe('endorsements', () => {
     const r = endorse(policy, address, '2026-06-10', '2026-06-10');
     expect(r.ok && r.premiumDeltaPaise).toBe(0);
   });
+
+  it('refuses a nominee under 18', () => {
+    expect(endorse(policy, { kind: 'NOMINEE', name: 'Anya', age: 12 }, '2026-06-10', '2026-06-10'))
+      .toEqual({ ok: false, error: 'MINOR_NOMINEE' });
+  });
 });

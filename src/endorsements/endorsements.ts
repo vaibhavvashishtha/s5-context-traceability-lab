@@ -28,6 +28,7 @@ export function endorse(policy: PolicyState, change: Change, effectiveDate: stri
   let delta = ADMIN_FEE_PAISE;
   let status: 'DONE' | 'PENDING_UNDERWRITING' = 'DONE';
   if (change.kind === 'ADDRESS') delta = 0;
+  if (change.kind === 'NOMINEE' && change.age < 18) return { ok: false, error: 'MINOR_NOMINEE' };
   if (change.kind === 'SUM_INSURED') {
   }
   return { ok: true, number: policy.endorsementCount + 1, status, premiumDeltaPaise: delta };
