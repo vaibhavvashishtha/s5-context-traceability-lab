@@ -30,6 +30,11 @@ const ACK: Record<Lang, (claimId: string, policy: string) => string> = {
   hi: (_id, policy) => `Kavach: policy ${policy} par aapka claim humein mil gaya hai. Hum aapko update karte rahenge.`,
 };
 
+const HOLD: Record<Lang, string> = {
+  en: 'Your claim is under review. We will contact you if we need anything.',
+  hi: 'Aapka claim review mein hai. Zaroorat hone par hum aapse sampark karenge.',
+};
+
 const smsTime = (now: string) => now;
 
 const both = (claim: Claim, customer: Customer, text: string, now: string): Message[] => [
@@ -39,4 +44,8 @@ const both = (claim: Claim, customer: Customer, text: string, now: string): Mess
 
 export function acknowledge(claim: Claim, customer: Customer, now: string): Message[] {
   return both(claim, customer, ACK[lang(customer)](claim.id, maskPolicy(claim.policyNumber)), now);
+}
+
+export function holdNotice(claim: Claim, customer: Customer, now: string): Message[] {
+  return both(claim, customer, HOLD[lang(customer)], now);
 }

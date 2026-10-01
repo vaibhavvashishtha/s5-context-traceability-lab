@@ -55,6 +55,7 @@ export function fileClaim(input: ClaimInput, existing: Claim[] = []): FileResult
   };
   claim.payablePaise = Math.max(0, amountPaise - Math.max(5_000_00, (amountPaise * policy.deductiblePct) / 100));
   if (amountPaise > 1_50_000_00) claim.status = 'PENDING_SURVEY';
+  if (amountPaise > 5_00_000_00 && days(policy.startDate, incidentDate) < 30) claim.status = 'FRAUD_HOLD';
   return { ok: true, claim };
 }
 

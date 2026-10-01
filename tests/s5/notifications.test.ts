@@ -1,7 +1,7 @@
 // Notification tests.
 import { describe, expect, it } from 'vitest';
 import type { Claim } from '../../src/claims/claims.js';
-import { acknowledge, maskPolicy } from '../../src/notifications/notifications.js';
+import { acknowledge, holdNotice, maskPolicy } from '../../src/notifications/notifications.js';
 
 const claim: Claim = {
   id: 'CLM-000042', policyNumber: 'KGI-HOME-2026-004417', incidentDate: '2026-06-10',
@@ -14,5 +14,13 @@ describe('claim notifications', () => {
     const msgs = acknowledge(claim, asha, '2026-06-12T10:15');
     expect(msgs.map((m) => m.channel)).toEqual(['SMS', 'EMAIL']);
     expect(msgs[0]?.text).toContain('received');
+  });
+
+  it('never tells the customer a claim is on fraud hold', () => {
+    const msgs = holdNotice({ ...claim, status: 'FRAUD_HOLD' }, asha, '2026-06-12T10:15');
+    for (const m of msgs) {
+      expect(m.text.toLowerCase()).not.toContain('fraud');
+      expect(m.text).toContain('under review');
+    }
   });
 });
