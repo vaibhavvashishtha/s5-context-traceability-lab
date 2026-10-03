@@ -35,7 +35,17 @@ const HOLD: Record<Lang, string> = {
   hi: 'Aapka claim review mein hai. Zaroorat hone par hum aapse sampark karenge.',
 };
 
-const smsTime = (now: string) => now;
+const smsTime = (now: string) => {
+  const hour = Number(now.slice(11, 13));
+  return hour > 21 || hour < 8 ? nextEightAm(now) : now;
+};
+
+/** 08:00 on the same day if it's before 8, otherwise 08:00 the next day. */
+function nextEightAm(now: string): string {
+  const date = new Date(`${now.slice(0, 10)}T00:00:00Z`);
+  if (Number(now.slice(11, 13)) >= 8) date.setUTCDate(date.getUTCDate() + 1);
+  return `${date.toISOString().slice(0, 10)}T08:00`;
+}
 
 const both = (claim: Claim, customer: Customer, text: string, now: string): Message[] => [
   { channel: 'SMS', to: customer.phone, text, claimId: claim.id, status: claim.status, sendAt: smsTime(now) },

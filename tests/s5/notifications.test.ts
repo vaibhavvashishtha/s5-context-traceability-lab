@@ -23,4 +23,10 @@ describe('claim notifications', () => {
       expect(m.text).toContain('under review');
     }
   });
+
+  it('holds a late-night SMS until 8 am, but sends the email now', () => {
+    const [sms, email] = acknowledge(claim, asha, '2026-06-12T23:10');
+    expect(sms?.sendAt).toBe('2026-06-13T08:00');
+    expect(email?.sendAt).toBe('2026-06-12T23:10');
+  });
 });
