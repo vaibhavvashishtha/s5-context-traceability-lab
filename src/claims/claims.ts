@@ -53,7 +53,8 @@ export function fileClaim(input: ClaimInput, existing: Claim[] = []): FileResult
   const claim: Claim = {
     id: nextId(), policyNumber: policy.number, incidentDate, amountPaise, payablePaise: amountPaise, status: 'SUBMITTED',
   };
-  claim.payablePaise = Math.max(0, amountPaise - Math.max(5_000_00, (amountPaise * policy.deductiblePct) / 100));
+  const deductible = Math.max(5_000_00, Math.floor((amountPaise * policy.deductiblePct) / 100));
+  claim.payablePaise = Math.max(0, amountPaise - deductible);
   if (amountPaise > 1_50_000_00) claim.status = 'PENDING_SURVEY';
   if (amountPaise > 5_00_000_00 && days(policy.startDate, incidentDate) < 30) claim.status = 'FRAUD_HOLD';
   return { ok: true, claim };
