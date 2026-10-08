@@ -27,4 +27,10 @@ describe('endorsements', () => {
     expect(endorse(policy, { kind: 'NOMINEE', name: 'Anya', age: 12 }, '2026-06-10', '2026-06-10'))
       .toEqual({ ok: false, error: 'MINOR_NOMINEE' });
   });
+
+  it('charges extra premium for a higher sum insured, pro rata for the days left', () => {
+    const r = endorse(policy, { kind: 'SUM_INSURED', newSumInsuredPaise: 25_00_000_00 }, '2026-07-02', '2026-07-01');
+    // 182 days left, 25% more cover: ₹36,500 × 0.25 × 182/365 + ₹100 fee
+    expect(r.ok && r.premiumDeltaPaise).toBe(4_550_00 + 100_00);
+  });
 });
