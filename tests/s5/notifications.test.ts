@@ -29,4 +29,9 @@ describe('claim notifications', () => {
     expect(sms?.sendAt).toBe('2026-06-13T08:00');
     expect(email?.sendAt).toBe('2026-06-12T23:10');
   });
+
+  it('writes in Hindi for customers who chose Hindi', () => {
+    const msgs = acknowledge(claim, { ...asha, language: 'hi' }, '2026-06-12T10:15');
+    expect(msgs[0]?.text).toContain('mil gaya hai');
+  });
 });
