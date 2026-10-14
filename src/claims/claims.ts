@@ -69,3 +69,9 @@ export function moveClaim(claim: Claim, to: ClaimStatus): Claim {
   if (!(NEXT[claim.status] ?? []).includes(to)) throw new Error(`INVALID_TRANSITION ${claim.status} -> ${to}`);
   return { ...claim, status: to };
 }
+
+export function releaseFraudHold(claim: Claim, reviewerId: string): Claim {
+  if (claim.status !== 'FRAUD_HOLD') throw new Error('NOT_ON_HOLD');
+  if (!reviewerId || reviewerId === 'system') throw new Error('HUMAN_REVIEWER_REQUIRED');
+  return { ...claim, status: 'SUBMITTED' };
+}

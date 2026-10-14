@@ -1,6 +1,6 @@
 // Claims service tests.
 import { beforeEach, describe, expect, it } from 'vitest';
-import { type Claim, fileClaim, moveClaim, type Policy, resetClaimIds } from '../../src/claims/claims.js';
+import { type Claim, fileClaim, moveClaim, type Policy, releaseFraudHold, resetClaimIds } from '../../src/claims/claims.js';
 
 const policy: Policy = {
   number: 'KGI-HOME-2026-004417', startDate: '2026-01-01', endDate: '2026-12-31', status: 'ACTIVE',
@@ -58,5 +58,12 @@ describe('claim status', () => {
     const claim = ok(claimFor(10_000_00));
     expect(moveClaim(moveClaim(claim, 'APPROVED'), 'SETTLED').status).toBe('SETTLED');
     expect(() => moveClaim(claim, 'SETTLED')).toThrow('INVALID_TRANSITION');
+  });
+
+  it('releases a held claim only for a named human reviewer', () => {
+    const held = { ...ok(claimFor(10_000_00)), status: 'FRAUD_HOLD' as const };
+    expect(() => releaseFraudHold(held, 'system')).toThrow('HUMAN_REVIEWER_REQUIRED');
+    expect(() => releaseFraudHold(held, '')).toThrow('HUMAN_REVIEWER_REQUIRED');
+    expect(releaseFraudHold(held, 'rev-meena.k').status).toBe('SUBMITTED');
   });
 });
