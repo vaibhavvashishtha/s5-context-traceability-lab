@@ -35,6 +35,21 @@ const HOLD: Record<Lang, string> = {
   hi: 'Aapka claim review mein hai. Zaroorat hone par hum aapse sampark karenge.',
 };
 
+const STATUS: Record<Lang, Partial<Record<ClaimStatus, string>>> = {
+  en: {
+    PENDING_SURVEY: 'A surveyor will visit to assess your claim.',
+    APPROVED: 'Your claim is approved.',
+    REJECTED: 'Your claim was not approved. The letter explains why.',
+    SETTLED: 'Your claim is settled. The money is on its way.',
+  },
+  hi: {
+    PENDING_SURVEY: 'Aapke claim ke liye surveyor aayenge.',
+    APPROVED: 'Aapka claim approve ho gaya hai.',
+    REJECTED: 'Aapka claim approve nahin hua. Patra mein kaaran diya gaya hai.',
+    SETTLED: 'Aapka claim settle ho gaya hai.',
+  },
+};
+
 const smsTime = (now: string) => {
   const hour = Number(now.slice(11, 13));
   return hour > 21 || hour < 8 ? nextEightAm(now) : now;
@@ -59,3 +74,12 @@ export function acknowledge(claim: Claim, customer: Customer, now: string): Mess
 export function holdNotice(claim: Claim, customer: Customer, now: string): Message[] {
   return both(claim, customer, HOLD[lang(customer)], now);
 }
+
+export function onStatusChange(claim: Claim, customer: Customer, now: string, alreadySent: Message[] = []): Message[] {
+  if (claim.status === 'FRAUD_HOLD') return dedupe(holdNotice(claim, customer, now), alreadySent);
+  const text = STATUS[lang(customer)][claim.status];
+  if (!text) return [];
+  return dedupe(both(claim, customer, `Kavach: claim ${claim.id}. ${text}`, now), alreadySent);
+}
+
+const dedupe = (messages: Message[], _alreadySent: Message[]) => messages;
