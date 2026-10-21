@@ -47,9 +47,9 @@ describe('filing a claim', () => {
     expect(ok(claimFor(1_23_456_79)).payablePaise).toBe(1_17_283_96);
   });
 
-  it('sends claims above ₹1.5 lakh to a surveyor first', () => {
-    expect(ok(claimFor(1_50_000_01)).status).toBe('PENDING_SURVEY');
-    expect(ok(claimFor(1_50_000_00, '2026-06-11')).status).toBe('SUBMITTED');
+  it('sends claims above ₹2 lakh to a surveyor first', () => {
+    expect(ok(claimFor(2_00_000_01)).status).toBe('PENDING_SURVEY');
+    expect(ok(claimFor(2_00_000_00, '2026-06-11')).status).toBe('SUBMITTED');
   });
 });
 
