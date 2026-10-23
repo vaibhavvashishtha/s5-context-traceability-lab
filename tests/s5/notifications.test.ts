@@ -1,7 +1,7 @@
 // Notification tests.
 import { describe, expect, it } from 'vitest';
 import type { Claim } from '../../src/claims/claims.js';
-import { acknowledge, holdNotice, maskPolicy } from '../../src/notifications/notifications.js';
+import { acknowledge, holdNotice, maskPolicy, onStatusChange } from '../../src/notifications/notifications.js';
 
 const claim: Claim = {
   id: 'CLM-000042', policyNumber: 'KGI-HOME-2026-004417', incidentDate: '2026-06-10',
@@ -33,5 +33,11 @@ describe('claim notifications', () => {
   it('writes in Hindi for customers who chose Hindi', () => {
     const msgs = acknowledge(claim, { ...asha, language: 'hi' }, '2026-06-12T10:15');
     expect(msgs[0]?.text).toContain('mil gaya hai');
+  });
+
+  it('does not send the same status update twice', () => {
+    const approved = { ...claim, status: 'APPROVED' as const };
+    const first = onStatusChange(approved, asha, '2026-06-20T11:00');
+    expect(onStatusChange(approved, asha, '2026-06-20T11:05', first)).toEqual([]);
   });
 });

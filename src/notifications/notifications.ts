@@ -82,4 +82,5 @@ export function onStatusChange(claim: Claim, customer: Customer, now: string, al
   return dedupe(both(claim, customer, `Kavach: claim ${claim.id}. ${text}`, now), alreadySent);
 }
 
-const dedupe = (messages: Message[], _alreadySent: Message[]) => messages;
+const dedupe = (messages: Message[], alreadySent: Message[]) =>
+  messages.filter((m) => !alreadySent.some((s) => s.claimId === m.claimId && s.status === m.status));
