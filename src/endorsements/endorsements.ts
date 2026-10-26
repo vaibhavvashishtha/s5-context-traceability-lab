@@ -25,6 +25,7 @@ const MS_PER_DAY = 86_400_000;
 
 export function endorse(policy: PolicyState, change: Change, effectiveDate: string, today: string): EndorseResult {
   if (effectiveDate < today) return { ok: false, error: 'BACKDATED' };
+  if (policy.openClaim && change.kind !== 'ADDRESS') return { ok: false, error: 'OPEN_CLAIM' };
   let delta = ADMIN_FEE_PAISE;
   let status: 'DONE' | 'PENDING_UNDERWRITING' = 'DONE';
   if (change.kind === 'ADDRESS') delta = 0;

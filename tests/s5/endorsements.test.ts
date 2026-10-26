@@ -38,4 +38,11 @@ describe('endorsements', () => {
     const r = endorse(policy, { kind: 'SUM_INSURED', newSumInsuredPaise: 31_00_000_00 }, '2026-07-02', '2026-07-01');
     expect(r.ok && r.status).toBe('PENDING_UNDERWRITING');
   });
+
+  it('allows only an address change while a claim is open', () => {
+    const busy = { ...policy, openClaim: true };
+    expect(endorse(busy, { kind: 'NOMINEE', name: 'Anya', age: 30 }, '2026-06-10', '2026-06-10'))
+      .toEqual({ ok: false, error: 'OPEN_CLAIM' });
+    expect(endorse(busy, address, '2026-06-10', '2026-06-10').ok).toBe(true);
+  });
 });
