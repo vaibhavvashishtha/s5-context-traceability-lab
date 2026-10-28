@@ -21,7 +21,7 @@ export interface Message {
 type Lang = 'en' | 'hi';
 
 export const maskPolicy = (policyNumber: string) =>
-  '*'.repeat(Math.max(0, policyNumber.length - 6)) + policyNumber.slice(-6);
+  policyNumber.slice(0, -4).replace(/[A-Za-z0-9]/g, '*') + policyNumber.slice(-4);
 
 const lang = (customer: Customer): Lang => customer.language as Lang;
 

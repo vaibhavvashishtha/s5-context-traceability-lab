@@ -16,6 +16,11 @@ describe('claim notifications', () => {
     expect(msgs[0]?.text).toContain('received');
   });
 
+  it('shows only the last 4 characters of the policy number', () => {
+    expect(maskPolicy('KGI-HOME-2026-004417')).toBe('***-****-****-**4417');
+    for (const m of acknowledge(claim, asha, '2026-06-12T10:15')) expect(m.text).not.toContain('004417');
+  });
+
   it('never tells the customer a claim is on fraud hold', () => {
     const msgs = holdNotice({ ...claim, status: 'FRAUD_HOLD' }, asha, '2026-06-12T10:15');
     for (const m of msgs) {
