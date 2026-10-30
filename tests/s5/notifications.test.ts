@@ -35,6 +35,11 @@ describe('claim notifications', () => {
     expect(email?.sendAt).toBe('2026-06-12T23:10');
   });
 
+  it('starts quiet hours at exactly 9 pm', () => {
+    expect(acknowledge(claim, asha, '2026-06-12T21:00')[0]?.sendAt).toBe('2026-06-13T08:00');
+    expect(acknowledge(claim, asha, '2026-06-12T20:59')[0]?.sendAt).toBe('2026-06-12T20:59');
+  });
+
   it('writes in Hindi for customers who chose Hindi', () => {
     const msgs = acknowledge(claim, { ...asha, language: 'hi' }, '2026-06-12T10:15');
     expect(msgs[0]?.text).toContain('mil gaya hai');

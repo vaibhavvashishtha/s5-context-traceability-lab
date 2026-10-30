@@ -52,7 +52,7 @@ const STATUS: Record<Lang, Partial<Record<ClaimStatus, string>>> = {
 
 const smsTime = (now: string) => {
   const hour = Number(now.slice(11, 13));
-  return hour > 21 || hour < 8 ? nextEightAm(now) : now;
+  return hour >= 21 || hour < 8 ? nextEightAm(now) : now;
 };
 
 /** 08:00 on the same day if it's before 8, otherwise 08:00 the next day. */
