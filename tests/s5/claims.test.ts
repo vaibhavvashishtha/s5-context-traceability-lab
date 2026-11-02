@@ -60,6 +60,13 @@ describe('claim status', () => {
     expect(() => moveClaim(claim, 'SETTLED')).toThrow('INVALID_TRANSITION');
   });
 
+  it('lets a surveyed claim be approved, and a held claim only be rejected', () => {
+    const surveyed = { ...ok(claimFor(10_000_00)), status: 'PENDING_SURVEY' as const };
+    expect(moveClaim(surveyed, 'APPROVED').status).toBe('APPROVED');
+    const held = { ...surveyed, status: 'FRAUD_HOLD' as const };
+    expect(() => moveClaim(held, 'APPROVED')).toThrow('INVALID_TRANSITION');
+  });
+
   it('releases a held claim only for a named human reviewer', () => {
     const held = { ...ok(claimFor(10_000_00)), status: 'FRAUD_HOLD' as const };
     expect(() => releaseFraudHold(held, 'system')).toThrow('HUMAN_REVIEWER_REQUIRED');

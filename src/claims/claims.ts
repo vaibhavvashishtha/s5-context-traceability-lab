@@ -62,6 +62,8 @@ export function fileClaim(input: ClaimInput, existing: Claim[] = []): FileResult
 
 const NEXT: Partial<Record<ClaimStatus, ClaimStatus[]>> = {
   SUBMITTED: ['APPROVED', 'REJECTED'],
+  PENDING_SURVEY: ['APPROVED', 'REJECTED'],
+  FRAUD_HOLD: ['REJECTED'],
   APPROVED: ['SETTLED'],
 };
 
