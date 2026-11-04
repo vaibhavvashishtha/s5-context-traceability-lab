@@ -31,7 +31,7 @@ export function endorse(policy: PolicyState, change: Change, effectiveDate: stri
   if (change.kind === 'ADDRESS') delta = 0;
   if (change.kind === 'NOMINEE' && change.age < 18) return { ok: false, error: 'MINOR_NOMINEE' };
   if (change.kind === 'SUM_INSURED') {
-    const daysLeft = Math.round((Date.parse(policy.endDate) - Date.parse(effectiveDate)) / MS_PER_DAY);
+    const daysLeft = Math.round((Date.parse(policy.endDate) - Date.parse(effectiveDate)) / MS_PER_DAY) + 1;
     const rise = (change.newSumInsuredPaise - policy.sumInsuredPaise) / policy.sumInsuredPaise;
     delta += Math.round(policy.annualPremiumPaise * rise * (daysLeft / 365));
     if (change.newSumInsuredPaise > policy.sumInsuredPaise * 1.5) status = 'PENDING_UNDERWRITING';

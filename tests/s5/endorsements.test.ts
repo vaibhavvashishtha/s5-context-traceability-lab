@@ -28,10 +28,10 @@ describe('endorsements', () => {
       .toEqual({ ok: false, error: 'MINOR_NOMINEE' });
   });
 
-  it('charges extra premium for a higher sum insured, pro rata for the days left', () => {
+  it('charges extra premium for a higher sum insured, pro rata for the days left (both ends counted)', () => {
     const r = endorse(policy, { kind: 'SUM_INSURED', newSumInsuredPaise: 25_00_000_00 }, '2026-07-02', '2026-07-01');
-    // 182 days left, 25% more cover: ₹36,500 × 0.25 × 182/365 + ₹100 fee
-    expect(r.ok && r.premiumDeltaPaise).toBe(4_550_00 + 100_00);
+    // 183 days left (2 Jul to 31 Dec), 25% more cover: ₹36,500 × 0.25 × 183/365 + ₹100 fee
+    expect(r.ok && r.premiumDeltaPaise).toBe(4_575_00 + 100_00);
   });
 
   it('refers a sum insured increase of more than 50% to underwriting', () => {
