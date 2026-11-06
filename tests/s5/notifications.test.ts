@@ -45,6 +45,11 @@ describe('claim notifications', () => {
     expect(msgs[0]?.text).toContain('mil gaya hai');
   });
 
+  it('falls back to English for a language we have no templates for', () => {
+    const msgs = acknowledge(claim, { ...asha, language: 'ta' }, '2026-06-12T10:15');
+    expect(msgs[0]?.text).toContain('received');
+  });
+
   it('does not send the same status update twice', () => {
     const approved = { ...claim, status: 'APPROVED' as const };
     const first = onStatusChange(approved, asha, '2026-06-20T11:00');

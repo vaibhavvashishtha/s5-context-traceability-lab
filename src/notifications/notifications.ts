@@ -23,7 +23,7 @@ type Lang = 'en' | 'hi';
 export const maskPolicy = (policyNumber: string) =>
   policyNumber.slice(0, -4).replace(/[A-Za-z0-9]/g, '*') + policyNumber.slice(-4);
 
-const lang = (customer: Customer): Lang => customer.language as Lang;
+const lang = (customer: Customer): Lang => (customer.language === 'hi' ? 'hi' : 'en');
 
 const ACK: Record<Lang, (claimId: string, policy: string) => string> = {
   en: (_id, policy) => `Kavach: we have received your claim on policy ${policy}. We will keep you posted.`,
