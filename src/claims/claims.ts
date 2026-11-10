@@ -1,7 +1,8 @@
 // Kavach General Insurance · claims service: filing, deductible, survey, fraud hold and status changes.
 // Amounts are integers in paise. Dates are 'YYYY-MM-DD' strings.
 
-export type ClaimStatus = 'SUBMITTED' | 'PENDING_SURVEY' | 'FRAUD_HOLD' | 'APPROVED' | 'SETTLED' | 'REJECTED';
+export type ClaimStatus =
+  | 'SUBMITTED' | 'PENDING_SURVEY' | 'FRAUD_HOLD' | 'APPROVED' | 'SETTLED' | 'REJECTED' | 'REOPENED';
 
 export interface Policy {
   number: string;
@@ -65,6 +66,8 @@ const NEXT: Partial<Record<ClaimStatus, ClaimStatus[]>> = {
   PENDING_SURVEY: ['APPROVED', 'REJECTED'],
   FRAUD_HOLD: ['REJECTED'],
   APPROVED: ['SETTLED'],
+  SETTLED: ['REOPENED'],
+  REOPENED: ['APPROVED', 'REJECTED'],
 };
 
 export function moveClaim(claim: Claim, to: ClaimStatus): Claim {

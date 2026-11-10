@@ -67,6 +67,13 @@ describe('claim status', () => {
     expect(() => moveClaim(held, 'APPROVED')).toThrow('INVALID_TRANSITION');
   });
 
+  it('lets a settled claim be reopened, and then approved or rejected again', () => {
+    const settled = { ...ok(claimFor(10_000_00)), status: 'SETTLED' as const };
+    const reopened = moveClaim(settled, 'REOPENED');
+    expect(reopened.status).toBe('REOPENED');
+    expect(moveClaim(reopened, 'APPROVED').status).toBe('APPROVED');
+  });
+
   it('releases a held claim only for a named human reviewer', () => {
     const held = { ...ok(claimFor(10_000_00)), status: 'FRAUD_HOLD' as const };
     expect(() => releaseFraudHold(held, 'system')).toThrow('HUMAN_REVIEWER_REQUIRED');
