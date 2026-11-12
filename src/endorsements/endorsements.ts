@@ -13,7 +13,7 @@ export interface PolicyState {
 
 export type Change =
   | { kind: 'ADDRESS'; line1: string; city: string; pincode: string }
-  | { kind: 'NOMINEE'; name: string; age: number }
+  | { kind: 'NOMINEE'; name: string; age: number; guardian?: string }
   | { kind: 'SUM_INSURED'; newSumInsuredPaise: number };
 
 export type EndorseResult =
@@ -29,7 +29,7 @@ export function endorse(policy: PolicyState, change: Change, effectiveDate: stri
   let delta = ADMIN_FEE_PAISE;
   let status: 'DONE' | 'PENDING_UNDERWRITING' = 'DONE';
   if (change.kind === 'ADDRESS') delta = 0;
-  if (change.kind === 'NOMINEE' && change.age < 18) return { ok: false, error: 'MINOR_NOMINEE' };
+  if (change.kind === 'NOMINEE' && change.age < 18 && !change.guardian) return { ok: false, error: 'MINOR_NOMINEE' };
   if (change.kind === 'SUM_INSURED') {
     const daysLeft = Math.round((Date.parse(policy.endDate) - Date.parse(effectiveDate)) / MS_PER_DAY) + 1;
     const rise = (change.newSumInsuredPaise - policy.sumInsuredPaise) / policy.sumInsuredPaise;

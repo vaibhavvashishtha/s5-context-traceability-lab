@@ -23,9 +23,11 @@ describe('endorsements', () => {
     expect(r.ok && r.premiumDeltaPaise).toBe(0);
   });
 
-  it('refuses a nominee under 18', () => {
+  it('refuses a nominee under 18 unless a guardian is named', () => {
     expect(endorse(policy, { kind: 'NOMINEE', name: 'Anya', age: 12 }, '2026-06-10', '2026-06-10'))
       .toEqual({ ok: false, error: 'MINOR_NOMINEE' });
+    const r = endorse(policy, { kind: 'NOMINEE', name: 'Anya', age: 12, guardian: 'Ritu Shah' }, '2026-06-10', '2026-06-10');
+    expect(r.ok).toBe(true);
   });
 
   it('charges extra premium for a higher sum insured, pro rata for the days left (both ends counted)', () => {
