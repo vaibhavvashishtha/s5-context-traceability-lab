@@ -26,8 +26,8 @@ export const maskPolicy = (policyNumber: string) =>
 const lang = (customer: Customer): Lang => (customer.language === 'hi' ? 'hi' : 'en');
 
 const ACK: Record<Lang, (claimId: string, policy: string) => string> = {
-  en: (_id, policy) => `Kavach: we have received your claim on policy ${policy}. We will keep you posted.`,
-  hi: (_id, policy) => `Kavach: policy ${policy} par aapka claim humein mil gaya hai. Hum aapko update karte rahenge.`,
+  en: (id, policy) => `Kavach: we have received claim ${id} on policy ${policy}. We will keep you posted.`,
+  hi: (id, policy) => `Kavach: policy ${policy} par aapka claim ${id} humein mil gaya hai. Hum aapko update karte rahenge.`,
 };
 
 const HOLD: Record<Lang, string> = {

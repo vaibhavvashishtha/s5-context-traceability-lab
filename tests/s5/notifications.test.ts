@@ -21,6 +21,10 @@ describe('claim notifications', () => {
     for (const m of acknowledge(claim, asha, '2026-06-12T10:15')) expect(m.text).not.toContain('004417');
   });
 
+  it('puts the claim id in the acknowledgement', () => {
+    for (const m of acknowledge(claim, asha, '2026-06-12T10:15')) expect(m.text).toContain('CLM-000042');
+  });
+
   it('never tells the customer a claim is on fraud hold', () => {
     const msgs = holdNotice({ ...claim, status: 'FRAUD_HOLD' }, asha, '2026-06-12T10:15');
     for (const m of msgs) {
