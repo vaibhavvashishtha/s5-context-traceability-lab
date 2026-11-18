@@ -48,7 +48,9 @@ export function fileClaim(input: ClaimInput, existing: Claim[] = []): FileResult
     return { ok: false, error: 'INVALID_AMOUNT' };
   }
   if (days(incidentDate, filedDate) > 90) return { ok: false, error: 'LATE_FILING' };
-  const dup = existing.find((c) => c.policyNumber === policy.number && c.incidentDate === incidentDate);
+  const dup = existing.find(
+    (c) => c.policyNumber === policy.number && c.incidentDate === incidentDate && c.amountPaise === amountPaise,
+  );
   if (dup) return { ok: true, claim: dup, duplicate: true };
 
   const claim: Claim = {

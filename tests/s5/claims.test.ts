@@ -37,6 +37,12 @@ describe('filing a claim', () => {
     expect(again).toEqual({ ok: true, claim: first, duplicate: true });
   });
 
+  it('treats a different amount on the same day as a separate claim', () => {
+    const first = ok(claimFor(10_000_00));
+    const second = fileClaim({ policy, incidentDate: '2026-06-10', filedDate: '2026-06-13', amountPaise: 4_000_00 }, [first]);
+    expect(second.ok && second.duplicate).toBeFalsy();
+  });
+
   it('takes off the deductible: the larger of ₹5,000 or the policy percentage', () => {
     expect(ok(claimFor(50_000_00)).payablePaise).toBe(45_000_00);
     expect(ok(claimFor(2_00_000_00)).payablePaise).toBe(1_90_000_00);
