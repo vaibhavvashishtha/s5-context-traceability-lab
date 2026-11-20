@@ -83,4 +83,6 @@ export function onStatusChange(claim: Claim, customer: Customer, now: string, al
 }
 
 const dedupe = (messages: Message[], alreadySent: Message[]) =>
-  messages.filter((m) => !alreadySent.some((s) => s.claimId === m.claimId && s.status === m.status));
+  messages.filter(
+    (m) => !alreadySent.some((s) => s.claimId === m.claimId && s.status === m.status && s.channel === m.channel),
+  );

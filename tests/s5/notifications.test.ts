@@ -54,9 +54,11 @@ describe('claim notifications', () => {
     expect(msgs[0]?.text).toContain('received');
   });
 
-  it('does not send the same status update twice', () => {
+  it('does not send the same status update twice on the same channel', () => {
     const approved = { ...claim, status: 'APPROVED' as const };
     const first = onStatusChange(approved, asha, '2026-06-20T11:00');
     expect(onStatusChange(approved, asha, '2026-06-20T11:05', first)).toEqual([]);
+    const smsOnly = first.filter((m) => m.channel === 'SMS');
+    expect(onStatusChange(approved, asha, '2026-06-20T11:05', smsOnly).map((m) => m.channel)).toEqual(['EMAIL']);
   });
 });
