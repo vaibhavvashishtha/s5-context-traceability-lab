@@ -34,7 +34,7 @@ export function endorse(policy: PolicyState, change: Change, effectiveDate: stri
     const daysLeft = Math.round((Date.parse(policy.endDate) - Date.parse(effectiveDate)) / MS_PER_DAY) + 1;
     const rise = (change.newSumInsuredPaise - policy.sumInsuredPaise) / policy.sumInsuredPaise;
     delta += Math.round(policy.annualPremiumPaise * rise * (daysLeft / 365));
-    if (change.newSumInsuredPaise > policy.sumInsuredPaise * 1.5) status = 'PENDING_UNDERWRITING';
+    if (change.newSumInsuredPaise >= policy.sumInsuredPaise * 1.5) status = 'PENDING_UNDERWRITING';
   }
   return { ok: true, number: policy.endorsementCount + 1, status, premiumDeltaPaise: delta };
 }

@@ -36,8 +36,8 @@ describe('endorsements', () => {
     expect(r.ok && r.premiumDeltaPaise).toBe(4_575_00 + 100_00);
   });
 
-  it('refers a sum insured increase of more than 50% to underwriting', () => {
-    const r = endorse(policy, { kind: 'SUM_INSURED', newSumInsuredPaise: 31_00_000_00 }, '2026-07-02', '2026-07-01');
+  it('refers a sum insured increase of 50% or more to underwriting', () => {
+    const r = endorse(policy, { kind: 'SUM_INSURED', newSumInsuredPaise: 30_00_000_00 }, '2026-07-02', '2026-07-01');
     expect(r.ok && r.status).toBe('PENDING_UNDERWRITING');
   });
 
