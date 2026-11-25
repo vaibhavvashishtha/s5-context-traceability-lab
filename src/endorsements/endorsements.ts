@@ -23,6 +23,13 @@ export type EndorseResult =
 const ADMIN_FEE_PAISE = 100_00;
 const MS_PER_DAY = 86_400_000;
 
+/** Extra premium for raising the sum insured, for the days left on the policy (both ends included). */
+export function proRataPaise(policy: PolicyState, newSumInsuredPaise: number, effectiveDate: string): number {
+  const daysLeft = Math.round((Date.parse(policy.endDate) - Date.parse(effectiveDate)) / MS_PER_DAY) + 1;
+  const rise = (newSumInsuredPaise - policy.sumInsuredPaise) / policy.sumInsuredPaise;
+  return Math.round(policy.annualPremiumPaise * rise * (daysLeft / 365));
+}
+
 export function endorse(policy: PolicyState, change: Change, effectiveDate: string, today: string): EndorseResult {
   if (effectiveDate < today) return { ok: false, error: 'BACKDATED' };
   if (policy.openClaim && change.kind !== 'ADDRESS') return { ok: false, error: 'OPEN_CLAIM' };
@@ -31,9 +38,7 @@ export function endorse(policy: PolicyState, change: Change, effectiveDate: stri
   if (change.kind === 'ADDRESS') delta = 0;
   if (change.kind === 'NOMINEE' && change.age < 18 && !change.guardian) return { ok: false, error: 'MINOR_NOMINEE' };
   if (change.kind === 'SUM_INSURED') {
-    const daysLeft = Math.round((Date.parse(policy.endDate) - Date.parse(effectiveDate)) / MS_PER_DAY) + 1;
-    const rise = (change.newSumInsuredPaise - policy.sumInsuredPaise) / policy.sumInsuredPaise;
-    delta += Math.round(policy.annualPremiumPaise * rise * (daysLeft / 365));
+    delta += proRataPaise(policy, change.newSumInsuredPaise, effectiveDate);
     if (change.newSumInsuredPaise >= policy.sumInsuredPaise * 1.5) status = 'PENDING_UNDERWRITING';
   }
   return { ok: true, number: policy.endorsementCount + 1, status, premiumDeltaPaise: delta };
