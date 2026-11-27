@@ -37,16 +37,16 @@ const HOLD: Record<Lang, string> = {
 
 const STATUS: Record<Lang, Partial<Record<ClaimStatus, string>>> = {
   en: {
-    PENDING_SURVEY: 'A surveyor will visit to assess your claim.',
-    APPROVED: 'Your claim is approved.',
-    REJECTED: 'Your claim was not approved. The letter explains why.',
-    SETTLED: 'Your claim is settled. The money is on its way.',
+    PENDING_SURVEY: 'A surveyor will call you within 2 working days to arrange a visit.',
+    APPROVED: 'Good news: your claim is approved.',
+    REJECTED: 'Your claim was not approved. Your letter explains why and how to appeal.',
+    SETTLED: 'Your claim is settled. The money reaches your bank in 1 to 2 working days.',
   },
   hi: {
-    PENDING_SURVEY: 'Aapke claim ke liye surveyor aayenge.',
-    APPROVED: 'Aapka claim approve ho gaya hai.',
-    REJECTED: 'Aapka claim approve nahin hua. Patra mein kaaran diya gaya hai.',
-    SETTLED: 'Aapka claim settle ho gaya hai.',
+    PENDING_SURVEY: 'Surveyor 2 working days mein aapko call karenge.',
+    APPROVED: 'Khushkhabri: aapka claim approve ho gaya hai.',
+    REJECTED: 'Aapka claim approve nahin hua. Patra mein kaaran aur appeal ka tareeka diya gaya hai.',
+    SETTLED: 'Aapka claim settle ho gaya hai. Paisa 1 se 2 working days mein aapke bank mein aayega.',
   },
 };
 
