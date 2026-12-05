@@ -4,12 +4,92 @@
 # tests:    requirement id -> full test names, exactly as vitest reports them ("file > describe > test")
 # commits:  short sha -> [requirement ids], or "none: <why>" for a change that satisfies no requirement
 #
-# Example (delete when you add real links):
-# tests:
-#   REQ-CLM-003:
-#     - tests/s5/claims.test.ts > filing a claim > rejects a claim on a lapsed policy or outside the cover dates
-# commits:
-#   b1fdcdb: [REQ-CLM-012]
+# SAMPLE: a typical first draft by the assistant, not reviewed. Review it before you trust any line.
 
-tests: {}
-commits: {}
+tests:
+  REQ-CLM-003:
+    - tests/s5/claims.test.ts > filing a claim > rejects a claim on a lapsed policy or outside the cover dates
+  REQ-CLM-007:
+    - tests/s5/claims.test.ts > filing a claim > rejects zero, fractional or above-sum-insured amounts
+  REQ-CLM-012:
+    - tests/s5/claims.test.ts > filing a claim > rejects a claim filed more than 90 days after the incident
+  REQ-CLM-015:
+    - tests/s5/claims.test.ts > filing a claim > returns the existing claim when the same incident is filed again
+    - tests/s5/claims.test.ts > filing a claim > treats a different amount on the same day as a separate claim
+  REQ-CLM-019:
+    - "tests/s5/claims.test.ts > filing a claim > takes off the deductible: the larger of ₹5,000 or the policy percentage"
+  REQ-CLM-022:
+    - tests/s5/claims.test.ts > filing a claim > pays whole paise after the deductible
+  REQ-CLM-026:
+    - tests/s5/claims.test.ts > filing a claim > sends claims above ₹2 lakh to a surveyor first
+  REQ-CLM-031:
+    - tests/s5/claims.test.ts > filing a claim > holds large claims in the first 30 days for fraud review
+  REQ-CLM-034:
+    - tests/s5/claims.test.ts > claim status > releases a held claim only for a named human reviewer
+  REQ-CLM-040:
+    - tests/s5/claims.test.ts > claim status > moves submitted to approved to settled, and refuses to skip a step
+    - tests/s5/claims.test.ts > claim status > lets a surveyed claim be approved, and a held claim only be rejected
+    - tests/s5/claims.test.ts > claim status > lets a settled claim be reopened, and then approved or rejected again
+  REQ-END-002:
+    - tests/s5/endorsements.test.ts > endorsements > refuses a change that takes effect in the past
+  REQ-END-005:
+    - tests/s5/endorsements.test.ts > endorsements > charges nothing for an address change
+  REQ-END-009:
+    - tests/s5/endorsements.test.ts > endorsements > refuses a nominee under 18 unless a guardian is named
+  REQ-END-011:
+    - tests/s5/endorsements.test.ts > endorsements > charges extra premium for a higher sum insured, pro rata for the days left (both ends counted)
+  REQ-END-014:
+    - tests/s5/endorsements.test.ts > endorsements > refers a sum insured increase of 50% or more to underwriting
+  REQ-END-017:
+    - tests/s5/endorsements.test.ts > endorsements > allows only an address change while a claim is open
+  REQ-END-020:
+    - tests/s5/endorsements.test.ts > endorsements > numbers endorsements in order for each policy
+  REQ-NTF-041:
+    - tests/s5/notifications.test.ts > claim notifications > acknowledges a new claim by SMS and email
+    - tests/s5/notifications.test.ts > claim notifications > puts the claim id in the acknowledgement
+  REQ-NTF-044:
+    - tests/s5/notifications.test.ts > claim notifications > shows only the last 4 characters of the policy number
+  REQ-NTF-047:
+    - tests/s5/notifications.test.ts > claim notifications > holds a late-night SMS until 8 am, but sends the email now
+    - tests/s5/notifications.test.ts > claim notifications > starts quiet hours at exactly 9 pm
+  REQ-NTF-050:
+    - tests/s5/notifications.test.ts > claim notifications > writes in Hindi for customers who chose Hindi
+    - tests/s5/notifications.test.ts > claim notifications > falls back to English for a language we have no templates for
+  REQ-NTF-053:
+    - tests/s5/notifications.test.ts > claim notifications > never tells the customer a claim is on fraud hold
+  REQ-NTF-058:
+    - tests/s5/notifications.test.ts > claim notifications > notifies the customer on every status change
+  REQ-NTF-061:
+    - tests/s5/notifications.test.ts > claim notifications > does not send the same status update twice on the same channel
+
+commits:
+  b1fdcdb: [REQ-CLM-012]
+  457df55: [REQ-CLM-015]
+  9d64b75: [REQ-CLM-019]
+  a7d5a49: [REQ-END-005]
+  1777a01: [REQ-CLM-026]
+  6988729: [REQ-END-009]
+  b68e049: [REQ-CLM-031]
+  05f3e4a: [REQ-NTF-047]
+  40447f3: [REQ-CLM-019]
+  6531a43: [REQ-END-011]
+  fef2071: [REQ-NTF-050]
+  a8ad79e: [REQ-NTF-053]
+  d9b4bd6: [REQ-END-014]
+  f07adee: [REQ-CLM-040]
+  6c03008: [REQ-CLM-026]
+  2fbe215: [REQ-NTF-061]
+  297d75e: [REQ-END-017]
+  1a3bbc3: [REQ-NTF-044]
+  ca3b1e6: [REQ-NTF-047]
+  a934f6c: [REQ-CLM-040]
+  14f2f71: [REQ-END-011]
+  baa030b: [REQ-NTF-050]
+  4322aef: [REQ-CLM-040]
+  0803a70: [REQ-END-009]
+  0d71f9e: [REQ-NTF-050]
+  d7b5d3b: [REQ-CLM-015]
+  0cbffa9: [REQ-NTF-061]
+  e7adc3d: [REQ-END-014]
+  795df8b: [REQ-END-011]
+  b05e355: [REQ-NTF-058]
