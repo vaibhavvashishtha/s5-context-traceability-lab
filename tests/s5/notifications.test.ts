@@ -1,6 +1,6 @@
 // Notification tests.
 import { describe, expect, it } from 'vitest';
-import type { Claim } from '../../src/claims/claims.js';
+import type { Claim, ClaimStatus } from '../../src/claims/claims.js';
 import { acknowledge, holdNotice, maskPolicy, onStatusChange } from '../../src/notifications/notifications.js';
 
 const claim: Claim = {
@@ -61,4 +61,17 @@ describe('claim notifications', () => {
     const smsOnly = first.filter((m) => m.channel === 'SMS');
     expect(onStatusChange(approved, asha, '2026-06-20T11:05', smsOnly).map((m) => m.channel)).toEqual(['EMAIL']);
   });
+
+  it('[REQ-NTF-058] tells the customer within 24 hours of every claim status change', () => {
+    const statuses: ClaimStatus[] = ['PENDING_SURVEY', 'FRAUD_HOLD', 'APPROVED', 'REJECTED', 'SETTLED', 'REOPENED'];
+    const hours = (from: string, to: string) => (Date.parse(`${to}:00Z`) - Date.parse(`${from}:00Z`)) / 3_600_000;
+    for (const now of ['2026-06-20T11:00', '2026-06-20T22:30']) {
+      for (const status of statuses) {
+        const msgs = onStatusChange({ ...claim, status }, asha, now);
+        expect(msgs.length, `${status} at ${now}`).toBeGreaterThan(0);
+        for (const m of msgs) expect(hours(now, m.sendAt), `${status} ${m.channel}`).toBeLessThanOrEqual(24);
+      }
+    }
+  });
 });
+

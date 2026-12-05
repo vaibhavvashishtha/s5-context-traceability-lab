@@ -41,12 +41,14 @@ const STATUS: Record<Lang, Partial<Record<ClaimStatus, string>>> = {
     APPROVED: 'Good news: your claim is approved.',
     REJECTED: 'Your claim was not approved. Your letter explains why and how to appeal.',
     SETTLED: 'Your claim is settled. The money reaches your bank in 1 to 2 working days.',
+    REOPENED: 'Your claim has been reopened. We will update you within 5 working days.',
   },
   hi: {
     PENDING_SURVEY: 'Surveyor 2 working days mein aapko call karenge.',
     APPROVED: 'Khushkhabri: aapka claim approve ho gaya hai.',
     REJECTED: 'Aapka claim approve nahin hua. Patra mein kaaran aur appeal ka tareeka diya gaya hai.',
     SETTLED: 'Aapka claim settle ho gaya hai. Paisa 1 se 2 working days mein aapke bank mein aayega.',
+    REOPENED: 'Aapka claim dobara khola gaya hai. Hum 5 working days mein update denge.',
   },
 };
 
