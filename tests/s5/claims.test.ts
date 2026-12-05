@@ -87,3 +87,13 @@ describe('claim status', () => {
     expect(releaseFraudHold(held, 'rev-meena.k').status).toBe('SUBMITTED');
   });
 });
+
+describe('fraud hold', () => {
+  it('[REQ-CLM-031] holds a claim above ₹5 lakh in the first 30 days of the policy, day 30 included', () => {
+    const early = (incidentDate: string, amountPaise = 5_00_000_01) =>
+      ok(fileClaim({ policy, incidentDate, filedDate: '2026-02-05', amountPaise })).status;
+    expect(early('2026-01-31')).toBe('FRAUD_HOLD'); // day 30
+    expect(early('2026-02-01')).toBe('PENDING_SURVEY'); // day 31
+    expect(early('2026-01-15', 5_00_000_00)).toBe('PENDING_SURVEY'); // exactly ₹5 lakh is not "above"
+  });
+});
