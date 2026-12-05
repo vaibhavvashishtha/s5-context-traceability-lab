@@ -3,13 +3,43 @@
 #
 # tests:    requirement id -> full test names, exactly as vitest reports them ("file > describe > test")
 # commits:  short sha -> [requirement ids], or "none: <why>" for a change that satisfies no requirement
-#
-# Example (delete when you add real links):
-# tests:
-#   REQ-CLM-003:
-#     - tests/s5/claims.test.ts > filing a claim > rejects a claim on a lapsed policy or outside the cover dates
-# commits:
-#   b1fdcdb: [REQ-CLM-012]
 
-tests: {}
-commits: {}
+# Claims module only (Priya's demo). Draft written by the assistant, not yet reviewed.
+
+tests:
+  REQ-CLM-003:
+    - tests/s5/claims.test.ts > filing a claim > rejects a claim on a lapsed policy or outside the cover dates
+  REQ-CLM-007:
+    - tests/s5/claims.test.ts > filing a claim > rejects zero, fractional or above-sum-insured amounts
+  REQ-CLM-012:
+    - tests/s5/claims.test.ts > filing a claim > rejects a claim filed more than 90 days after the incident
+  REQ-CLM-015:
+    - tests/s5/claims.test.ts > filing a claim > returns the existing claim when the same incident is filed again
+    - tests/s5/claims.test.ts > filing a claim > treats a different amount on the same day as a separate claim
+  REQ-CLM-019:
+    - "tests/s5/claims.test.ts > filing a claim > takes off the deductible: the larger of ₹5,000 or the policy percentage"
+  REQ-CLM-022:
+    - tests/s5/claims.test.ts > filing a claim > pays whole paise after the deductible
+  REQ-CLM-026:
+    - tests/s5/claims.test.ts > filing a claim > sends claims above ₹2 lakh to a surveyor first
+  REQ-CLM-031:
+    - tests/s5/claims.test.ts > filing a claim > holds large claims in the first 30 days for fraud review
+  REQ-CLM-034:
+    - tests/s5/claims.test.ts > claim status > releases a held claim only for a named human reviewer
+  REQ-CLM-040:
+    - tests/s5/claims.test.ts > claim status > moves submitted to approved to settled, and refuses to skip a step
+    - tests/s5/claims.test.ts > claim status > lets a surveyed claim be approved, and a held claim only be rejected
+    - tests/s5/claims.test.ts > claim status > lets a settled claim be reopened, and then approved or rejected again
+
+commits:
+  b1fdcdb: [REQ-CLM-012]
+  457df55: [REQ-CLM-015]
+  9d64b75: [REQ-CLM-019]
+  1777a01: [REQ-CLM-026]
+  b68e049: [REQ-CLM-031]
+  40447f3: [REQ-CLM-019]
+  a8ad79e: [REQ-NTF-053]
+  6c03008: [REQ-CLM-026]
+  a934f6c: [REQ-CLM-040]
+  4322aef: [REQ-CLM-040]
+  d7b5d3b: [REQ-CLM-015]
