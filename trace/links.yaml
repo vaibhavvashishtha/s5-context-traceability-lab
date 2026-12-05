@@ -1,0 +1,15 @@
+# Backfill links: history and tests written before commit trailers and tagged test names.
+# A human reviews every line before it is committed. `npm run trace -- --check` verifies each one.
+#
+# tests:    requirement id -> full test names, exactly as vitest reports them ("file > describe > test")
+# commits:  short sha -> [requirement ids], or "none: <why>" for a change that satisfies no requirement
+#
+# Example (delete when you add real links):
+# tests:
+#   REQ-CLM-003:
+#     - tests/s5/claims.test.ts > filing a claim > rejects a claim on a lapsed policy or outside the cover dates
+# commits:
+#   b1fdcdb: [REQ-CLM-012]
+
+tests: {}
+commits: {}

@@ -15,7 +15,8 @@
     "context": "tsx scripts/context-budget.ts",
     "doctor": "bash scripts/doctor.sh",
     "pin-sonnet": "bash scripts/pin-sonnet.sh",
-    "check": "npm test && npm run typecheck"
+    "check": "npm test && npm run typecheck",
+    "trace": "tsx scripts/trace.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

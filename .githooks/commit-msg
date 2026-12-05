@@ -1,0 +1,4 @@
+#!/bin/sh
+# Session 5 · refuses a commit that changes the claims service without saying which requirement it serves.
+# Turn it on once per clone:  git config core.hooksPath .githooks
+node "$(git rev-parse --show-toplevel)/.githooks/commit-msg.mjs" "$1"
